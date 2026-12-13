@@ -1,0 +1,9 @@
+{
+  "client_id": "https://jeremyiglehart.github.io/karma-mcp-client/client.json",
+  "client_name": "Karma (Hermes on karma-01)",
+  "client_uri": "https://github.com/JeremyIglehart/karma-mcp-client",
+  "redirect_uris": ["http://127.0.0.1:53682/callback"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}
