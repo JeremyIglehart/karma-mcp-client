@@ -17,12 +17,16 @@ CIMD = "https://jeremyiglehart.github.io/karma-mcp-client/client.json"
 SERVER = "https://api.elevenlabs.io/v1/mcp"
 DIR = Path.home() / ".hermes/mcp-tokens/elevenlabs-cimd"; DIR.mkdir(parents=True, exist_ok=True)
 
+# ONE token file, shared with Hermes's native MCP client (refresh tokens ROTATE:
+# two copies = whoever refreshes second gets invalid_grant. Dec 13 2026, 04:20 incident).
+TOKENS = Path.home() / ".hermes/mcp-tokens/elevenlabs.json"
+
 class FileStorage:
     async def get_tokens(self):
-        p = DIR / "tokens.json"
-        return OAuthToken.model_validate_json(p.read_text()) if p.exists() else None
+        return OAuthToken.model_validate_json(TOKENS.read_text()) if TOKENS.exists() else None
     async def set_tokens(self, t):
-        p = DIR / "tokens.json"; p.write_text(t.model_dump_json()); p.chmod(0o600)
+        tmp = TOKENS.with_suffix(".tmp"); tmp.write_text(t.model_dump_json(exclude_none=True)); tmp.chmod(0o600)
+        tmp.replace(TOKENS)
     async def get_client_info(self):
         p = DIR / "client.json"
         return OAuthClientInformationFull.model_validate_json(p.read_text()) if p.exists() else None
